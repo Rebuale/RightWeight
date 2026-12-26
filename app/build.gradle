@@ -7,6 +7,12 @@ android {
     namespace 'com.rebuale.rightweight'
     compileSdk 34
 
+    sourceSets {
+        main {
+            assets.srcDirs += 'src/main/python'
+        }
+    }
+
     defaultConfig {
         applicationId "com.rebuale.rightweight"
         minSdk 24
@@ -23,8 +29,8 @@ android {
         python {
             version "3.10"
             pip {
-                // Qui puoi aggiungere eventuali pacchetti Python necessari (es. numpy, opencv-python-headless)
-                // install "numpy"
+                install "opencv-python-headless"
+                install "ultralytics"
             }
         }
     }
