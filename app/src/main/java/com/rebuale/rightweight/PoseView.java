@@ -25,6 +25,8 @@ public class PoseView extends View {
 
     // Metti false per nascondere le etichette degli arti
     private boolean showLimbLabel = true;
+    // Metti false per nascondere i numeri dentro i pallini
+    private boolean showPointNumber = true;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Bitmap frame;
@@ -66,6 +68,11 @@ public class PoseView extends View {
         invalidate();
     }
 
+    public void setShowPointNumber(boolean show) {
+        showPointNumber = show;
+        invalidate();
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
@@ -86,14 +93,38 @@ public class PoseView extends View {
                 if (a[2] > 0.5f && c[2] > 0.5f) canvas.drawLine(a[0], a[1], c[0], c[1], paint);
             }
             paint.setStyle(Paint.Style.FILL);
+            drawPoints(canvas, p);
             paint.setColor(Color.RED);
-            for (float[] k : p.points) if (k[2] > 0.5f) canvas.drawCircle(k[0], k[1], 4, paint);
             paint.setTextSize(20);
             canvas.drawText(String.format(Locale.US, "person %.2f", p.score),
                     p.box.left, Math.max(20, p.box.top - 5), paint);
 
             if (showLimbLabel) drawLimbLabels(canvas, p);
         }
+    }
+
+    // Pallini dei punti, con il numero COCO (0-16) se richiesto
+    private void drawPoints(Canvas canvas, PoseDetector.Person p) {
+        float radius = showPointNumber ? 9 : 4; // più grandi per contenere il numero
+        paint.setStyle(Paint.Style.FILL);
+        paint.setTextSize(11);
+        paint.setTextAlign(Paint.Align.CENTER);
+        float textOffset = -(paint.ascent() + paint.descent()) / 2; // centra in verticale
+
+        for (int i = 0; i < p.points.length; i++) {
+            float[] k = p.points[i];
+            if (k[2] <= 0.5f) continue;
+            paint.setColor(Color.RED);
+            canvas.drawCircle(k[0], k[1], radius, paint);
+            if (!showPointNumber) continue;
+
+            // immagine specchiata: scambia sinistra (dispari) e destra (pari)
+            int number = i;
+            if (mirrored && i > 0) number = (i % 2 == 1) ? i + 1 : i - 1;
+            paint.setColor(Color.WHITE);
+            canvas.drawText(String.valueOf(number), k[0], k[1] + textOffset, paint);
+        }
+        paint.setTextAlign(Paint.Align.LEFT);
     }
 
     // Una sola etichetta per arto, a metà della riga e verso l'esterno del corpo
@@ -119,7 +150,7 @@ public class PoseView extends View {
             float y = (a[1] + b[1]) / 2;
             boolean onLeft = x < p.box.centerX();
             paint.setTextAlign(onLeft ? Paint.Align.RIGHT : Paint.Align.LEFT);
-            canvas.drawText(names[i], onLeft ? x - 8 : x + 8, y, paint);
+            canvas.drawText(names[i], onLeft ? x - 12 : x + 12, y, paint);
         }
 
         // ripristina il Paint per la persona successiva
