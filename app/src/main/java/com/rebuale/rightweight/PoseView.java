@@ -1,6 +1,5 @@
 package com.rebuale.rightweight;
 
-
 import android.content.Context;
 import android.graphics.*;
 import android.util.AttributeSet;
@@ -13,9 +12,24 @@ public class PoseView extends View {
             {0,1},{0,2},{1,3},{2,4},{5,6},{5,7},{7,9},{6,8},{8,10},
             {5,11},{6,12},{11,12},{11,13},{13,15},{12,14},{14,16}};
 
+
+    private static final int[][] LIMBS = {
+            // Arti: {inizio, centro, fine}. In COCO "sinistra" e "destra" sono quelle della persona
+            {5, 7, 9},      // braccio sinistro: spalla, gomito, polso
+            {6, 8, 10},     // braccio destro
+            {11, 13, 15},   // gamba sinistra: anca, ginocchio, caviglia
+            {12, 14, 16}};  // gamba destra
+    private static final String[] LIMB_NAMES = {"ArmL", "ArmR", "LegL", "LegR"};
+    // Nomi scambiati: se l'immagine è specchiata, il modello inverte i lati
+    private static final String[] LIMB_NAMES_MIRRORED = {"ArmR", "ArmL", "LegR", "LegL"};
+
+    // Metti false per nascondere le etichette degli arti
+    private boolean showLimbLabel = true;
+
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Bitmap frame;
     private List<PoseDetector.Person> people = new ArrayList<>();
+    private boolean mirrored = false;
 
     public PoseView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -29,19 +43,26 @@ public class PoseView extends View {
         PoseDetector.Person p = new PoseDetector.Person();
         p.score = 0.86f;
         p.box = new RectF(100, 80, 380, 580);
+        // persona di fronte: la sua sinistra sta a destra nell'immagine
         float[][] xy = {
-                {240,130},{228,120},{252,120},{214,128},{266,128},
-                {195,200},{285,200},{160,270},{320,270},{135,340},{345,340},
-                {210,340},{270,340},{200,440},{280,440},{195,550},{285,550}};
+                {240,130},{252,120},{228,120},{266,128},{214,128},
+                {285,200},{195,200},{320,270},{160,270},{345,340},{135,340},
+                {270,340},{210,340},{280,440},{200,440},{285,550},{195,550}};
         for (int i = 0; i < 17; i++) {
             p.points[i] = new float[]{xy[i][0], xy[i][1], 1f};
         }
         people = Collections.singletonList(p);
     }
 
-    public void show(Bitmap frame, List<PoseDetector.Person> people) {
+    public void show(Bitmap frame, List<PoseDetector.Person> people, boolean mirrored) {
         this.frame = frame;
         this.people = people;
+        this.mirrored = mirrored;
+        invalidate();
+    }
+
+    public void setShowLimbLabel(boolean show) {
+        showLimbLabel = show;
         invalidate();
     }
 
@@ -70,6 +91,39 @@ public class PoseView extends View {
             paint.setTextSize(20);
             canvas.drawText(String.format(Locale.US, "person %.2f", p.score),
                     p.box.left, Math.max(20, p.box.top - 5), paint);
+
+            if (showLimbLabel) drawLimbLabels(canvas, p);
         }
+    }
+
+    // Una sola etichetta per arto, a metà della riga e verso l'esterno del corpo
+    private void drawLimbLabels(Canvas canvas, PoseDetector.Person p) {
+        String[] names = mirrored ? LIMB_NAMES_MIRRORED : LIMB_NAMES;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.YELLOW);
+        paint.setTextSize(18);
+        paint.setShadowLayer(3, 1, 1, Color.BLACK); // leggibile su sfondi chiari
+
+        for (int i = 0; i < LIMBS.length; i++) {
+            float[] start = p.points[LIMBS[i][0]];
+            float[] middle = p.points[LIMBS[i][1]];
+            float[] end = p.points[LIMBS[i][2]];
+
+            // preferisce il segmento alto; se non è visibile usa quello basso
+            float[] a, b;
+            if (start[2] > 0.5f && middle[2] > 0.5f) { a = start; b = middle; }
+            else if (middle[2] > 0.5f && end[2] > 0.5f) { a = middle; b = end; }
+            else continue; // nessuna riga disegnata, nessuna etichetta
+
+            float x = (a[0] + b[0]) / 2;
+            float y = (a[1] + b[1]) / 2;
+            boolean onLeft = x < p.box.centerX();
+            paint.setTextAlign(onLeft ? Paint.Align.RIGHT : Paint.Align.LEFT);
+            canvas.drawText(names[i], onLeft ? x - 8 : x + 8, y, paint);
+        }
+
+        // ripristina il Paint per la persona successiva
+        paint.clearShadowLayer();
+        paint.setTextAlign(Paint.Align.LEFT);
     }
 }

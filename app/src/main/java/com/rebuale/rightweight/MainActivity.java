@@ -6,7 +6,6 @@ import android.graphics.Bitmap;
 import android.graphics.Matrix;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
@@ -111,7 +110,7 @@ public class MainActivity extends AppCompatActivity {
             Bitmap raw = image.toBitmap();
             Bitmap frame = Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), transform, true);
             List<PoseDetector.Person> people = detector.detect(frame);
-            runOnUiThread(() -> poseView.show(frame, people));
+            runOnUiThread(() -> poseView.show(frame, people, mirror));
         } catch (Exception e) {
             Log.e("Pose", "Errore inferenza", e);
         } finally {
