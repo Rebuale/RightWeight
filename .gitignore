@@ -31,3 +31,5 @@ app/google-services.json
 .idea/deploymentTargetSelector.xml
 .idea/appInsightsSettings.xml
 .idea/deviceManager.xml
+/app/build/intermediates
+
