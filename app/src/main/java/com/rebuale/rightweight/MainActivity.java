@@ -6,6 +6,8 @@ import android.graphics.Bitmap;
 import android.graphics.Matrix;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -21,9 +23,14 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
+    private static final String KEY_FRONT = "front_camera";
+
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private PoseDetector detector;
     private PoseView poseView;
+    private ImageView switchButton;
+    private ProcessCameraProvider cameraProvider;
+    private boolean useFront = false;
 
     private final ActivityResultLauncher<String> permission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), ok -> {
@@ -36,6 +43,13 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         poseView = findViewById(R.id.poseView);
+        switchButton = findViewById(R.id.switchCamera);
+        switchButton.setOnClickListener(v -> {
+            useFront = !useFront;
+            bindCamera();
+        });
+        if (savedInstanceState != null) useFront = savedInstanceState.getBoolean(KEY_FRONT);
+
         try {
             detector = new PoseDetector(this, "yolo26n-pose.onnx");
         } catch (Exception e) {
@@ -48,29 +62,54 @@ public class MainActivity extends AppCompatActivity {
         else permission.launch(Manifest.permission.CAMERA);
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(KEY_FRONT, useFront);
+    }
+
     private void startCamera() {
         ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(this);
         future.addListener(() -> {
             try {
-                ImageAnalysis analysis = new ImageAnalysis.Builder()
-                        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
-                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                        .build();
-                analysis.setAnalyzer(executor, this::analyze);
-                // Per la fotocamera frontale: DEFAULT_FRONT_CAMERA
-                future.get().bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, analysis);
+                cameraProvider = future.get();
+                bindCamera();
+                // il pulsante si attiva solo se ci sono entrambe le fotocamere
+                switchButton.setEnabled(
+                        cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
+                                && cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA));
             } catch (Exception e) {
                 Log.e("Pose", "Errore fotocamera", e);
             }
         }, ContextCompat.getMainExecutor(this));
     }
 
-    private void analyze(ImageProxy image) {
+    private void bindCamera() {
+        if (cameraProvider == null) return;
         try {
-            Matrix rotation = new Matrix();
-            rotation.postRotate(image.getImageInfo().getRotationDegrees());
+            boolean front = useFront;
+            ImageAnalysis analysis = new ImageAnalysis.Builder()
+                    .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build();
+            analysis.setAnalyzer(executor, image -> analyze(image, front));
+            cameraProvider.unbindAll();
+            cameraProvider.bindToLifecycle(this,
+                    front ? CameraSelector.DEFAULT_FRONT_CAMERA : CameraSelector.DEFAULT_BACK_CAMERA,
+                    analysis);
+        } catch (Exception e) {
+            Log.e("Pose", "Errore fotocamera", e);
+        }
+    }
+
+    private void analyze(ImageProxy image, boolean mirror) {
+        try {
+            Matrix transform = new Matrix();
+            transform.postRotate(image.getImageInfo().getRotationDegrees());
+            // effetto specchio per la fotocamera anteriore (dopo la rotazione)
+            if (mirror) transform.postScale(-1, 1);
             Bitmap raw = image.toBitmap();
-            Bitmap frame = Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), rotation, true);
+            Bitmap frame = Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), transform, true);
             List<PoseDetector.Person> people = detector.detect(frame);
             runOnUiThread(() -> poseView.show(frame, people));
         } catch (Exception e) {
