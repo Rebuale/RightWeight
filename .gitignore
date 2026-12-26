@@ -33,3 +33,4 @@ app/google-services.json
 .idea/deviceManager.xml
 /app/build/intermediates
 /app/build/intermediates/
+/app/build/intermediates/packaged_res/
