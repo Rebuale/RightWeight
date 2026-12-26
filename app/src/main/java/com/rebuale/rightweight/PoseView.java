@@ -17,7 +17,27 @@ public class PoseView extends View {
     private Bitmap frame;
     private List<PoseDetector.Person> people = new ArrayList<>();
 
-    public PoseView(Context context, AttributeSet attrs) { super(context, attrs); }
+    public PoseView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        if (isInEditMode()) loadPreview(); // solo nell'anteprima di Android Studio
+    }
+
+    private void loadPreview() {
+        frame = Bitmap.createBitmap(480, 640, Bitmap.Config.ARGB_8888);
+        frame.eraseColor(Color.DKGRAY);
+
+        PoseDetector.Person p = new PoseDetector.Person();
+        p.score = 0.86f;
+        p.box = new RectF(100, 80, 380, 580);
+        float[][] xy = {
+                {240,130},{228,120},{252,120},{214,128},{266,128},
+                {195,200},{285,200},{160,270},{320,270},{135,340},{345,340},
+                {210,340},{270,340},{200,440},{280,440},{195,550},{285,550}};
+        for (int i = 0; i < 17; i++) {
+            p.points[i] = new float[]{xy[i][0], xy[i][1], 1f};
+        }
+        people = Collections.singletonList(p);
+    }
 
     public void show(Bitmap frame, List<PoseDetector.Person> people) {
         this.frame = frame;
