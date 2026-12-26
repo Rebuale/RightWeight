@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.example.imagerecognition.app-mergeDebugResources-28:/values-port/values-port.xml",
+            "outputFile": "com.rebuale.rightweight.app-mergeDebugResources-33:/values-port/values-port.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\rebua\\.gradle\\caches\\9.6.0\\transforms\\99e97e9e18a7160e836338b4858878b0\\transformed\\appcompat-1.6.1\\res\\values-port\\values-port.xml",
+                    "source": "C:\\Users\\rebua\\.gradle\\caches\\9.6.0\\transforms\\747b6559ae424357efd859983192a4af\\transformed\\appcompat-1.7.0\\res\\values-port\\values-port.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

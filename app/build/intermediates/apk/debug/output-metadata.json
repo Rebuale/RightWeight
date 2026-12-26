@@ -4,7 +4,7 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.example.imagerecognition",
+  "applicationId": "com.rebuale.rightweight",
   "variantName": "debug",
   "elements": [
     {

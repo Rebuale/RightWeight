@@ -32,4 +32,4 @@ app/google-services.json
 .idea/appInsightsSettings.xml
 .idea/deviceManager.xml
 /app/build/intermediates
-
+/app/build/intermediates/

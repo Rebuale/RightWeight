@@ -1,4 +1,4 @@
-com.example.imagerecognition
+com.rebuale.rightweight
 color black
 color purple_200
 color purple_500
@@ -6,9 +6,7 @@ color purple_700
 color teal_200
 color teal_700
 color white
-id btnRunPython
-id tvResult
-id tvTitle
+id poseView
 layout activity_main
 string app_name
 string btn_run_python

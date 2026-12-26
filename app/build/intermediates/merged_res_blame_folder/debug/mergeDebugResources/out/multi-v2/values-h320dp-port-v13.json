@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.example.imagerecognition.app-mergeDebugResources-28:/values-h320dp-port-v13/values-h320dp-port-v13.xml",
+            "outputFile": "com.rebuale.rightweight.app-mergeDebugResources-33:/values-h320dp-port-v13/values-h320dp-port-v13.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\rebua\\.gradle\\caches\\9.6.0\\transforms\\d37bb29522d7f47221efab92a37664c1\\transformed\\material-1.11.0\\res\\values-h320dp-port-v13\\values-h320dp-port-v13.xml",
+                    "source": "C:\\Users\\rebua\\.gradle\\caches\\9.6.0\\transforms\\6d039a0cc37de11db832e79f7fc7fc44\\transformed\\material-1.11.0\\res\\values-h320dp-port-v13\\values-h320dp-port-v13.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",
