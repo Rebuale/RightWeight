@@ -37,6 +37,10 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvSquatCount;
     private TextView tvSquatState;
 
+    private final PushUpCounter pushUpCounter = new PushUpCounter();
+    private TextView tvPushUpCount;
+    private TextView tvPushUpState;
+
     private final ActivityResultLauncher<String> permission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), ok -> {
                 if (ok) startCamera();
@@ -49,14 +53,26 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         poseView = findViewById(R.id.poseView);
         switchButton = findViewById(R.id.switchCamera);
+
         tvSquatCount = findViewById(R.id.tvSquatCount);
         tvSquatState = findViewById(R.id.tvSquatState);
-        View btnReset = findViewById(R.id.btnResetSquat);
+        View btnResetSquat = findViewById(R.id.btnResetSquat);
 
-        if (btnReset != null) {
-            btnReset.setOnClickListener(v -> {
+        tvPushUpCount = findViewById(R.id.tvPushUpCount);
+        tvPushUpState = findViewById(R.id.tvPushUpState);
+        View btnResetPushUp = findViewById(R.id.btnResetPushUp);
+
+        if (btnResetSquat != null) {
+            btnResetSquat.setOnClickListener(v -> {
                 squatCounter.reset();
                 updateSquatUI();
+            });
+        }
+
+        if (btnResetPushUp != null) {
+            btnResetPushUp.setOnClickListener(v -> {
+                pushUpCounter.reset();
+                updatePushUpUI();
             });
         }
 
@@ -130,10 +146,12 @@ public class MainActivity extends AppCompatActivity {
 
             PoseDetector.Person mainPerson = people.isEmpty() ? null : people.get(0);
             squatCounter.process(mainPerson);
+            pushUpCounter.process(mainPerson);
 
             runOnUiThread(() -> {
                 poseView.show(frame, people, mirror);
                 updateSquatUI();
+                updatePushUpUI();
             });
         } catch (Exception e) {
             Log.e("Pose", "Errore inferenza", e);
@@ -152,6 +170,20 @@ public class MainActivity extends AppCompatActivity {
                 tvSquatState.setTextColor(0xFFFFC107); // Giallo
             } else {
                 tvSquatState.setTextColor(0xFFFFFFFF); // Bianco
+            }
+        }
+    }
+
+    private void updatePushUpUI() {
+        if (tvPushUpCount != null) {
+            tvPushUpCount.setText(String.valueOf(pushUpCounter.getCount()));
+        }
+        if (tvPushUpState != null) {
+            tvPushUpState.setText(pushUpCounter.getCurrentState().getLabel());
+            if (pushUpCounter.getCurrentState() == PushUpCounter.State.DOWN) {
+                tvPushUpState.setTextColor(0xFFFFC107); // Giallo
+            } else {
+                tvPushUpState.setTextColor(0xFFFFFFFF); // Bianco
             }
         }
     }

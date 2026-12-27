@@ -95,6 +95,29 @@ public class SquatCounterTest {
     }
 
     @Test
+    public void testPushUpPoseIgnoredForSquat() {
+        assertEquals(0, counter.getCount());
+
+        // Persona sdraiata a terra in posizione da flessione (push-up)
+        PoseDetector.Person pushUpPerson = new PoseDetector.Person();
+        pushUpPerson.score = 0.9f;
+        pushUpPerson.points[5] = new float[]{100f, 300f, 0.9f}; // Spalla
+        pushUpPerson.points[6] = new float[]{120f, 300f, 0.9f};
+        pushUpPerson.points[11] = new float[]{300f, 305f, 0.9f}; // Anca
+        pushUpPerson.points[12] = new float[]{320f, 305f, 0.9f};
+        pushUpPerson.points[13] = new float[]{400f, 310f, 0.9f}; // Ginocchio
+        pushUpPerson.points[14] = new float[]{420f, 310f, 0.9f};
+        pushUpPerson.points[15] = new float[]{500f, 315f, 0.9f}; // Caviglia
+        pushUpPerson.points[16] = new float[]{520f, 315f, 0.9f};
+
+        counter.process(pushUpPerson);
+
+        // Non deve entrare in stato DOWN né incrementare lo squat counter
+        assertNotEquals(SquatCounter.State.DOWN, counter.getCurrentState());
+        assertEquals(0, counter.getCount());
+    }
+
+    @Test
     public void testResetCounter() {
         PoseDetector.Person standing = createPerson(100f, 200f, 300f);
         PoseDetector.Person squatting = createPerson(190f, 200f, 300f);

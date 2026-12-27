@@ -12,7 +12,7 @@
         android:layout_width="0dp"
         android:layout_height="?attr/actionBarSize"
         android:background="#121212"
-        app:title="Squat counter"
+        app:title="Fitness Counter"
         app:titleTextColor="#FFFFFF"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -27,81 +27,161 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar" />
 
-    <!-- Card Overlay per il Contatore degli Squat -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardSquatCounter"
-        android:layout_width="wrap_content"
+    <!-- Card Overlay per i Contatori -->
+    <LinearLayout
+        android:id="@+id/countersContainer"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        app:cardBackgroundColor="#CC000000"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="6dp"
-        app:strokeColor="@color/white"
-        app:strokeWidth="1dp"
+        android:orientation="horizontal"
+        android:padding="8dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar">
 
+        <!-- Squat Card + Reset -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingVertical="12dp"
-            android:gravity="center">
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvSquatLabel"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSquatCounter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SQUAT"
-                android:textColor="#AAAAAA"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                app:cardBackgroundColor="#CC000000"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="6dp"
+                app:strokeColor="@color/white"
+                app:strokeWidth="1dp">
 
-            <TextView
-                android:id="@+id/tvSquatCount"
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
+
+                    <TextView
+                        android:id="@+id/tvSquatLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="SQUAT"
+                        android:textColor="#AAAAAA"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSquatCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0"
+                        android:textColor="@color/white"
+                        android:textSize="32sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSquatState"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="In piedi"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/btnResetSquat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0"
-                android:textColor="@color/white"
-                android:textSize="36sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvSquatState"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="In piedi"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp" />
-
+                android:layout_marginStart="4dp"
+                android:contentDescription="Reset squat"
+                app:backgroundTint="#CC000000"
+                app:fabSize="mini"
+                app:srcCompat="@android:drawable/ic_menu_revert"
+                app:tint="#FFFFFF" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <!-- Pulsante Reset Squat -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/btnResetSquat"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        app:fabSize="mini"
-        app:backgroundTint="#CC000000"
-        app:tint="#FFFFFF"
-        android:contentDescription="Reset contatore"
-        app:srcCompat="@android:drawable/ic_menu_revert"
-        app:layout_constraintBottom_toBottomOf="@id/cardSquatCounter"
-        app:layout_constraintStart_toEndOf="@id/cardSquatCounter"
-        app:layout_constraintTop_toTopOf="@id/cardSquatCounter" />
+        <!-- PushUp Card + Reset -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPushUpCounter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="#CC000000"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="6dp"
+                app:strokeColor="@color/white"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
+
+                    <TextView
+                        android:id="@+id/tvPushUpLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="FLESSIONI"
+                        android:textColor="#AAAAAA"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvPushUpCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0"
+                        android:textColor="@color/white"
+                        android:textSize="32sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvPushUpState"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Braccia stese"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/btnResetPushUp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:contentDescription="Reset flessioni"
+                app:backgroundTint="#CC000000"
+                app:fabSize="mini"
+                app:srcCompat="@android:drawable/ic_menu_revert"
+                app:tint="#FFFFFF" />
+        </LinearLayout>
+
+    </LinearLayout>
 
     <ImageView
         android:id="@+id/switchCamera"
         android:layout_width="45dp"
         android:layout_height="45dp"
-        android:layout_marginBottom="16dp"
         android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
         android:src="@drawable/ic_camera"
-        app:tint="@color/white"
         app:layout_constraintBottom_toBottomOf="@+id/poseView"
-        app:layout_constraintEnd_toEndOf="@+id/poseView" />
+        app:layout_constraintEnd_toEndOf="@+id/poseView"
+        app:tint="@color/white" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
