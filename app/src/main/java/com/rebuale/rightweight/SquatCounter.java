@@ -45,11 +45,11 @@ public class SquatCounter {
 
         boolean rightLegDown = checkLegDown(12, 14, 16, person);
         boolean leftLegDown = checkLegDown(11, 13, 15, person);
-        boolean isDown = rightLegDown || leftLegDown;
+        boolean isDown = rightLegDown && leftLegDown;
 
         boolean rightLegUp = checkLegUp(12, 14, 16, person);
         boolean leftLegUp = checkLegUp(11, 13, 15, person);
-        boolean isUp = rightLegUp || leftLegUp;
+        boolean isUp = rightLegUp && leftLegUp;
 
         if (isDown) {
             isSquattingDown = true;
