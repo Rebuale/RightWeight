@@ -6,7 +6,9 @@ import android.graphics.Bitmap;
 import android.graphics.Matrix;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -31,6 +33,10 @@ public class MainActivity extends AppCompatActivity {
     private ProcessCameraProvider cameraProvider;
     private boolean useFront = false;
 
+    private final SquatCounter squatCounter = new SquatCounter();
+    private TextView tvSquatCount;
+    private TextView tvSquatState;
+
     private final ActivityResultLauncher<String> permission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), ok -> {
                 if (ok) startCamera();
@@ -43,6 +49,17 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         poseView = findViewById(R.id.poseView);
         switchButton = findViewById(R.id.switchCamera);
+        tvSquatCount = findViewById(R.id.tvSquatCount);
+        tvSquatState = findViewById(R.id.tvSquatState);
+        View btnReset = findViewById(R.id.btnResetSquat);
+
+        if (btnReset != null) {
+            btnReset.setOnClickListener(v -> {
+                squatCounter.reset();
+                updateSquatUI();
+            });
+        }
+
         switchButton.setOnClickListener(v -> {
             useFront = !useFront;
             bindCamera();
@@ -62,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
+    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(KEY_FRONT, useFront);
     }
@@ -110,11 +127,32 @@ public class MainActivity extends AppCompatActivity {
             Bitmap raw = image.toBitmap();
             Bitmap frame = Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), transform, true);
             List<PoseDetector.Person> people = detector.detect(frame);
-            runOnUiThread(() -> poseView.show(frame, people, mirror));
+
+            PoseDetector.Person mainPerson = people.isEmpty() ? null : people.get(0);
+            squatCounter.process(mainPerson);
+
+            runOnUiThread(() -> {
+                poseView.show(frame, people, mirror);
+                updateSquatUI();
+            });
         } catch (Exception e) {
             Log.e("Pose", "Errore inferenza", e);
         } finally {
             image.close();
+        }
+    }
+
+    private void updateSquatUI() {
+        if (tvSquatCount != null) {
+            tvSquatCount.setText(String.valueOf(squatCounter.getCount()));
+        }
+        if (tvSquatState != null) {
+            tvSquatState.setText(squatCounter.getCurrentState().getLabel());
+            if (squatCounter.getCurrentState() == SquatCounter.State.DOWN) {
+                tvSquatState.setTextColor(0xFFFFC107); // Giallo
+            } else {
+                tvSquatState.setTextColor(0xFFFFFFFF); // Bianco
+            }
         }
     }
 

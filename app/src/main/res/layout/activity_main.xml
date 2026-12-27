@@ -27,6 +27,72 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar" />
 
+    <!-- Card Overlay per il Contatore degli Squat -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardSquatCounter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        app:cardBackgroundColor="#CC000000"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="6dp"
+        app:strokeColor="@color/white"
+        app:strokeWidth="1dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="12dp"
+            android:gravity="center">
+
+            <TextView
+                android:id="@+id/tvSquatLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SQUAT"
+                android:textColor="#AAAAAA"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSquatCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="@color/white"
+                android:textSize="36sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSquatState"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="In piedi"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Pulsante Reset Squat -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnResetSquat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        app:fabSize="mini"
+        app:backgroundTint="#CC000000"
+        app:tint="#FFFFFF"
+        android:contentDescription="Reset contatore"
+        app:srcCompat="@android:drawable/ic_menu_revert"
+        app:layout_constraintBottom_toBottomOf="@id/cardSquatCounter"
+        app:layout_constraintStart_toEndOf="@id/cardSquatCounter"
+        app:layout_constraintTop_toTopOf="@id/cardSquatCounter" />
+
     <ImageView
         android:id="@+id/switchCamera"
         android:layout_width="45dp"
