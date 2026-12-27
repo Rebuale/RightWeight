@@ -43,13 +43,30 @@ public class SquatCounter {
     public boolean process(PoseDetector.Person person) {
         if (person == null) return false;
 
-        boolean rightLegDown = checkLegDown(12, 14, 16, person);
-        boolean leftLegDown = checkLegDown(11, 13, 15, person);
-        boolean isDown = rightLegDown && leftLegDown;
+        boolean hasRightLeg = hasConfidence(12, 14, 16, person);
+        boolean hasLeftLeg = hasConfidence(11, 13, 15, person);
 
-        boolean rightLegUp = checkLegUp(12, 14, 16, person);
-        boolean leftLegUp = checkLegUp(11, 13, 15, person);
-        boolean isUp = rightLegUp && leftLegUp;
+        if (!hasRightLeg && !hasLeftLeg) return false;
+
+        boolean rightLegDown = hasRightLeg && checkLegDown(12, 14, 16, person);
+        boolean leftLegDown = hasLeftLeg && checkLegDown(11, 13, 15, person);
+
+        boolean isDown;
+        if (hasRightLeg && hasLeftLeg) {
+            isDown = rightLegDown && leftLegDown;
+        } else {
+            isDown = rightLegDown || leftLegDown;
+        }
+
+        boolean rightLegUp = hasRightLeg && checkLegUp(12, 14, 16, person);
+        boolean leftLegUp = hasLeftLeg && checkLegUp(11, 13, 15, person);
+
+        boolean isUp;
+        if (hasRightLeg && hasLeftLeg) {
+            isUp = rightLegUp && leftLegUp;
+        } else {
+            isUp = rightLegUp || leftLegUp;
+        }
 
         if (isDown) {
             isSquattingDown = true;
@@ -66,12 +83,18 @@ public class SquatCounter {
         return false;
     }
 
+    private boolean hasConfidence(int hipIdx, int kneeIdx, int ankleIdx, PoseDetector.Person person) {
+        float[] hip = person.points[hipIdx];
+        float[] knee = person.points[kneeIdx];
+        float[] ankle = person.points[ankleIdx];
+        return hip[2] >= 0.4f && knee[2] >= 0.4f && ankle[2] >= 0.4f;
+    }
+
     private boolean checkLegDown(int hipIdx, int kneeIdx, int ankleIdx, PoseDetector.Person person) {
         float[] hip = person.points[hipIdx];
         float[] knee = person.points[kneeIdx];
         float[] ankle = person.points[ankleIdx];
 
-        // Richiede confidenza sufficiente per tutti e 3 i punti della gamba (soglia 0.4)
         if (hip[2] < 0.4f || knee[2] < 0.4f || ankle[2] < 0.4f) {
             return false;
         }
