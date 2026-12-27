@@ -7,6 +7,7 @@ import android.graphics.Matrix;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -25,6 +26,8 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
     private static final String KEY_FRONT = "front_camera";
+    private static final String KEY_POINT_NUMBERS = "point_numbers";
+    private static final String KEY_LIMB_LABELS = "limb_labels";
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private PoseDetector detector;
@@ -62,6 +65,29 @@ public class MainActivity extends AppCompatActivity {
         tvPushUpState = findViewById(R.id.tvPushUpState);
         View btnResetPushUp = findViewById(R.id.btnResetPushUp);
 
+        CompoundButton switchPointNumbers = findViewById(R.id.switchPointNumbers);
+        CompoundButton switchLimbLabels = findViewById(R.id.switchLimbLabels);
+
+        if (savedInstanceState != null) {
+            useFront = savedInstanceState.getBoolean(KEY_FRONT);
+            if (switchPointNumbers != null) {
+                switchPointNumbers.setChecked(savedInstanceState.getBoolean(KEY_POINT_NUMBERS, true));
+            }
+            if (switchLimbLabels != null) {
+                switchLimbLabels.setChecked(savedInstanceState.getBoolean(KEY_LIMB_LABELS, true));
+            }
+        }
+
+        if (switchPointNumbers != null) {
+            poseView.setShowPointNumber(switchPointNumbers.isChecked());
+            switchPointNumbers.setOnCheckedChangeListener((v, isChecked) -> poseView.setShowPointNumber(isChecked));
+        }
+
+        if (switchLimbLabels != null) {
+            poseView.setShowLimbLabel(switchLimbLabels.isChecked());
+            switchLimbLabels.setOnCheckedChangeListener((v, isChecked) -> poseView.setShowLimbLabel(isChecked));
+        }
+
         if (btnResetSquat != null) {
             btnResetSquat.setOnClickListener(v -> {
                 squatCounter.reset();
@@ -76,11 +102,12 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
-        switchButton.setOnClickListener(v -> {
-            useFront = !useFront;
-            bindCamera();
-        });
-        if (savedInstanceState != null) useFront = savedInstanceState.getBoolean(KEY_FRONT);
+        if (switchButton != null) {
+            switchButton.setOnClickListener(v -> {
+                useFront = !useFront;
+                bindCamera();
+            });
+        }
 
         try {
             detector = new PoseDetector(this, "yolo26n-pose.onnx");
@@ -98,6 +125,10 @@ public class MainActivity extends AppCompatActivity {
     protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(KEY_FRONT, useFront);
+        CompoundButton switchPointNumbers = findViewById(R.id.switchPointNumbers);
+        CompoundButton switchLimbLabels = findViewById(R.id.switchLimbLabels);
+        if (switchPointNumbers != null) outState.putBoolean(KEY_POINT_NUMBERS, switchPointNumbers.isChecked());
+        if (switchLimbLabels != null) outState.putBoolean(KEY_LIMB_LABELS, switchLimbLabels.isChecked());
     }
 
     private void startCamera() {

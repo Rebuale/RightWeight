@@ -1,6 +1,15 @@
 <resources>
-    <string name="app_name">ImageRecognition</string>
-    <string name="title_text">Image Recognition (Java + Python)</string>
-    <string name="btn_run_python">Esegui Codice Python</string>
-    <string name="default_result_text">In attesa dell\'esecuzione Python...</string>
+    <string name="app_name">RightWeight</string>
+    <string name="app_title">RightWeight</string>
+    <string name="app_subtitle">AI Fitness Pose Detector</string>
+    <string name="desc_switch_camera">Cambia fotocamera</string>
+    <string name="label_squat">SQUAT</string>
+    <string name="desc_reset_squat">Reset squat</string>
+    <string name="default_count">0</string>
+    <string name="state_standing">In piedi</string>
+    <string name="label_pushup">FLESSIONI</string>
+    <string name="desc_reset_pushup">Reset flessioni</string>
+    <string name="state_arms_extended">Braccia stese</string>
+    <string name="label_switch_point_numbers">Numeri pallini</string>
+    <string name="label_switch_limb_labels">Etichette arti</string>
 </resources>
