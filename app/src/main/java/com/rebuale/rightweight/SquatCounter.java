@@ -82,9 +82,9 @@ public class SquatCounter {
         double dyHipKnee = Math.abs(hip[1] - knee[1]);
 
         // Condizioni per "Mezzo Squat":
-        // 1) Angolo 12-14-16 o 11-13-15 piegato (<= 100°)
+        // 1) Angolo 12-14-16 o 11-13-15 piegato (<= 98°)
         // 2) Vista frontale: 12 e 14 o 11 e 13 sovrapposti (distanza anca-ginocchio molto piccola rispetto alla tibia 14-16)
-        boolean angleCondition = (angle <= 90.0);
+        boolean angleCondition = (angle <= 98.0);
         boolean overlapCondition = (distKneeAnkle > 0) &&
                 ((distHipKnee <= 0.45 * distKneeAnkle) || (dyHipKnee <= 0.35 * distKneeAnkle));
 
